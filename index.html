@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sleeve Rig · 蒙皮工位</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><p class="sub">轴套试制间</p><h1>Sleeve Rig</h1></div>
+  <div class="files"><button id="save">保存原班档</button><input id="open" type="file" accept=".json,application/json"><label class="file" for="open">打开原班档</label></div>
+</header>
+<main>
+  <section aria-labelledby="pose-title">
+    <h2 id="pose-title">五骨实姿</h2>
+    <div class="controls"><label>原衣<select id="mode"><option value="straight">Straight · 直筒</option><option value="pinch">Pinch · 折腰</option><option value="work" selected>班用轴套</option></select></label><button id="new">上新衣</button><label>下一骨实角<select id="angle"></select></label><button id="lock">实锁这骨</button></div>
+    <p id="guide"></p><div class="bones" id="bones"></div><p id="physical" class="readout"></p>
+    <div class="figures"><figure><figcaption>实际变形顶点</figcaption><canvas id="mesh" width="550" height="246" aria-label="实际变形后的袖管顶点"></canvas></figure><figure><figcaption>旧轴图</figcaption><canvas id="old" width="320" height="180" aria-label="只绘五个骨心的旧轴图"></canvas></figure></div>
+    <div class="controls"><button id="oldpng">旧轴图 PNG</button><button id="truepng">真网格 PNG</button><button id="bonecsv">实锁 CSV</button><button id="meshcsv">顶点 CSV</button><button id="keep">留样</button></div>
+    <p id="section-status"></p><div class="scroll"><table><thead><tr><th>骨段</th><th>右权</th><th>高度</th><th>最小半径</th></tr></thead><tbody id="sections"></tbody></table></div><div id="samples" class="samples"></div>
+  </section>
+  <section aria-labelledby="order-title">
+    <h2 id="order-title">续衣工单</h2>
+    <form id="limits" class="controls"><label>最多实费<input id="max-cost" type="number" min="0" max="6" step="1" required></label><label>最小半径<input id="min-radius" type="number" min="0" max="1" step="any" required></label><button>应用硬限</button></form>
+    <p id="plan-status" class="readout"></p><div id="orders" class="orders"></div><p id="adopted"></p><div class="controls"><button id="next">实锁工单下一骨</button><button id="drop">撤回采用</button></div>
+  </section>
+  <section aria-labelledby="station-title">
+    <h2 id="station-title">独立圈检</h2>
+    <div class="controls"><label>实检台<select id="station"><option value="Bias">Bias · 偏权</option><option value="Even">Even · 等权</option><option value="Covered">Covered · 末圈遮读</option></select></label><button id="begin">接同一原封</button><button id="read">读下一实圈</button><button id="gatecsv">当地读证 CSV</button></div>
+    <div id="receipts" class="controls received"></div><p id="gate-status" class="readout"></p><div class="scroll"><table><thead><tr><th>实圈</th><th>骨段</th><th>当地右权</th><th>高度</th><th>实半径</th></tr></thead><tbody id="readings"></tbody></table></div>
+  </section>
+  <p id="message" class="message" role="status"></p>
+</main>
+<script type="module" src="src/app.mjs"></script>
+</body>
+</html>
