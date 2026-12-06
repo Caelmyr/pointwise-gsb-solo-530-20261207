@@ -4,6 +4,7 @@ import {limits,orders} from './orders.mjs';
 import {blank,lock,seal} from './journal.mjs';
 import {begin,readNext,receipt} from './receiver.mjs';
 import {snapshot,restore,boneCSV,meshCSV,gateCSV,oldPlot,drawMesh} from './archive.mjs';
+import {mountHybrid} from './hybridApp.mjs';
 
 const $=id=>document.getElementById(id);
 const fresh=()=>`SR-${crypto.randomUUID().slice(0,8).toUpperCase()}`;
@@ -90,3 +91,4 @@ $('open').onchange=async e=>{
     finally{e.target.value='';}
 };
 render();
+mountHybrid(msg=>{$('message').textContent=msg;});

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=390, initial-scale=1">
+  <title>Sleeve Rig · 真圈台续读（390px）</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="narrow">
+<header>
+  <a class="back" href="index.html">← 返回主工位</a>
+  <p class="sub">390px 独立窄页</p>
+  <h1>真圈台续读</h1>
+</header>
+<main>
+  <div class="controls">
+    <input id="open" type="file" accept=".json,application/json">
+    <label class="file" for="open">打开接台原读档（gate JSON）</label>
+  </div>
+  <p id="status" class="readout">请先打开从主工位保存的接台原读档。</p>
+  <div class="controls row" id="receipts"></div>
+  <div class="controls">
+    <button id="read">读下一当地圈</button>
+    <button id="gatecsv" disabled>导出台读证 CSV</button>
+    <button id="save" disabled>保存接台原读档</button>
+  </div>
+  <p id="verdict" class="readout"></p>
+  <div class="scroll"><table><thead><tr><th>圈</th><th>骨段</th><th>当地权</th><th>z</th><th>实半径</th></tr></thead><tbody id="readings"></tbody></table></div>
+  <p id="message" class="bad" role="status"></p>
+</main>
+<script type="module" src="src/gatePage.mjs"></script>
+</body>
+</html>

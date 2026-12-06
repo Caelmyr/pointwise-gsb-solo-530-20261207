@@ -30,6 +30,52 @@
     <div class="controls"><label>实检台<select id="station"><option value="Bias">Bias · 偏权</option><option value="Even">Even · 等权</option><option value="Covered">Covered · 末圈遮读</option></select></label><button id="begin">接同一原封</button><button id="read">读下一实圈</button><button id="gatecsv">当地读证 CSV</button></div>
     <div id="receipts" class="controls received"></div><p id="gate-status" class="readout"></p><div class="scroll"><table><thead><tr><th>实圈</th><th>骨段</th><th>当地右权</th><th>高度</th><th>实半径</th></tr></thead><tbody id="readings"></tbody></table></div>
   </section>
+  <section aria-labelledby="hybrid-title" class="hybrid">
+    <h2 id="hybrid-title">混合修复试衣 · 实骨 [0,0,120,210,270]</h2>
+    <p class="hint">独立窄页：<a href="repair.html">混合修复续做页（390px）</a> · <a href="gate.html">真圈台续读页（390px）</a>。项目离线运行：<code>python3 -m http.server 8000</code>。</p>
+    <div class="controls">
+      <button id="hr-new">开修复新衣</button>
+      <button id="hr-lock">实锁下一骨</button>
+      <button id="hr-save">保存修复班档</button>
+      <input id="hr-open" type="file" accept=".json,application/json">
+      <label class="file" for="hr-open">打开修复班档</label>
+    </div>
+    <p id="hr-pose" class="readout"></p>
+    <div class="bones" id="hr-bones"></div>
+    <p class="hint">等价输入符号（翻号是同一物理旋转，真顶点/半径/工单取舍不变）：</p>
+    <div class="controls" id="hr-signs"></div>
+    <form id="hr-limits" class="controls">
+      <label>最多实费<input id="hr-max-cost" type="number" min="0" max="6" step="1" required></label>
+      <label>最小半径<input id="hr-min-radius" type="number" min="0" max="1" step="any" required></label>
+      <button>应用硬限</button>
+    </form>
+    <p id="hr-offer-status" class="readout"></p>
+    <div class="scroll"><table><thead><tr><th>工单</th><th>币</th><th>最小半径</th><th>硬限</th><th>已实做后余部</th><th>领取</th></tr></thead><tbody id="hr-offers"></tbody></table></div>
+    <p id="hr-claim" class="readout"></p>
+    <div class="controls">
+      <button id="hr-do">实做下一段</button>
+      <button id="hr-drop">撤回领取</button>
+      <button id="hr-continue">导出续做原档（390px 窄页）</button>
+      <button id="hr-ringcsv">导出 12 真圈 CSV</button>
+      <button id="hr-ledgercsv">导出原姿签名 CSV</button>
+      <button id="hr-segcsv">导出段工法账 CSV</button>
+    </div>
+    <p id="hr-segment-status" class="readout"></p>
+    <div class="scroll"><table><thead><tr><th>序</th><th>骨段</th><th>实做模式</th><th>费</th><th>累计币</th></tr></thead><tbody id="hr-segments"></tbody></table></div>
+    <h3>12 真圈（模式 · 原签名输入 · 处理后顶点 · 实半径）</h3>
+    <div class="scroll"><table><thead><tr><th>骨段</th><th>模式</th><th>右权 t</th><th>z</th><th>最小半径</th><th>首顶点 (x,y,z)</th></tr></thead><tbody id="hr-rings"></tbody></table></div>
+    <h3>LQQL 封件送真圈台（阈值 0.90）</h3>
+    <div class="controls">
+      <label>真圈台<select id="hr-station"><option value="Bias">Bias · 权 .2</option><option value="Even">Even · 权 .5</option><option value="Covered">Covered · 末圈遮读</option></select></label>
+      <button id="hr-begin">接 LQQL 封件</button>
+      <button id="hr-read">读下一当地圈</button>
+      <button id="hr-gatecsv">导出台读证 CSV</button>
+      <button id="hr-gate-continue">保存并到 390px 窄页续读</button>
+    </div>
+    <div id="hr-receipts" class="controls received"></div>
+    <p id="hr-gate-status" class="readout"></p>
+    <div class="scroll"><table><thead><tr><th>实圈</th><th>骨段</th><th>当地右权</th><th>z</th><th>实半径</th><th>判定</th></tr></thead><tbody id="hr-readings"></tbody></table></div>
+  </section>
   <p id="message" class="message" role="status"></p>
 </main>
 <script type="module" src="src/app.mjs"></script>
