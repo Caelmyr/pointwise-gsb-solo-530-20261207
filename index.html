@@ -30,6 +30,73 @@
     <div class="controls"><label>实检台<select id="station"><option value="Bias">Bias · 偏权</option><option value="Even">Even · 等权</option><option value="Covered">Covered · 末圈遮读</option></select></label><button id="begin">接同一原封</button><button id="read">读下一实圈</button><button id="gatecsv">当地读证 CSV</button></div>
     <div id="receipts" class="controls received"></div><p id="gate-status" class="readout"></p><div class="scroll"><table><thead><tr><th>实圈</th><th>骨段</th><th>当地右权</th><th>高度</th><th>实半径</th></tr></thead><tbody id="readings"></tbody></table></div>
   </section>
+  <section class="inspection" aria-labelledby="inspect-title">
+    <h2 id="inspect-title">贴纹检视 · 真实表面工位</h2>
+    <p id="inspect-state" class="readout"></p>
+    <div class="controls">
+      <label>纹理 PNG<input id="tex-file" type="file" accept="image/png,application/png"></label>
+      <button id="tex-red" type="button">装入校样红 2×2</button>
+      <button id="tex-alpha" type="button">装入透明穿孔样 4×4</button>
+      <span id="tex-info" class="tag"></span>
+    </div>
+    <div class="controls">
+      <label>检视相机<select id="cam-select"></select></label>
+      <label>yaw°<input id="cam-yaw" type="number" step="1"></label>
+      <label>d<input id="cam-d" type="number" min=".5" max="8" step=".1"></label>
+      <label>f<input id="cam-f" type="number" min="8" max="64" step="1"></label>
+      <label>n<input id="cam-n" type="number" min=".1" max="2" step=".1"></label>
+      <button id="cam-apply" type="button">改这台</button>
+      <button id="cam-add" type="button">加相机</button>
+      <button id="cam-del" type="button">删这台</button>
+      <button id="cam-reset" type="button">校样三机</button>
+    </div>
+    <div class="stage">
+      <figure class="viewport">
+        <figcaption>64×64 实际表面（点像素查归属；×8 显示）</figcaption>
+        <canvas id="view" width="512" height="512" aria-label="真实纹理表面检视画面，可点选像素"></canvas>
+        <p id="view-hint" class="tag"></p>
+      </figure>
+      <div class="side">
+        <div class="panel">
+          <h3>像素点查</h3>
+          <pre id="pick-report" class="report">点画面任一像素读取最前面通过 alpha 测试的原三角号、原三角重心、世界坐标、UV、未取整 RGBA 与深度。</pre>
+        </div>
+        <div class="panel">
+          <h3>建立表面锚点</h3>
+          <div class="controls"><label>名字<input id="an-name" type="text" maxlength="24" placeholder="缝位名"></label>
+            <label>组<select id="an-group"><option value="A">A 检视组</option><option value="B">B 检视组</option></select></label>
+            <button id="an-add-pick" type="button">用上面点查建锚</button></div>
+          <div class="controls">
+            <label>原三角 r,k,h<input id="an-tri" type="text" placeholder="1,1,0"></label>
+            <label>三权 w0,w1,w2<input id="an-w" type="text" placeholder="0.34,0.33,0.33"></label>
+            <button id="an-add-manual" type="button">按拓扑建锚</button>
+          </div>
+          <button id="an-undo" type="button">撤销上一动作</button>
+        </div>
+        <div class="panel">
+          <h3>硬限与采用</h3>
+          <div class="controls"><label>A 最低可检<input id="min-a" type="number" min="0" max="16" step="1" value="0"></label>
+            <label>B 最低可检<input id="min-b" type="number" min="0" max="16" step="1" value="0"></label>
+            <button id="adopt" type="button">实算并采用</button>
+            <button id="adopt-proof" type="button">校样 (2,2)</button></div>
+          <p id="plan-report" class="report"></p>
+          <div class="controls"><label>对照图<select id="alt-select"></select></label><button id="alt-show" type="button">看对照实际图</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>表面锚点（存原拓扑；换姿势/相机后重算）</h3>
+      <div class="scroll"><table><thead><tr><th>名字</th><th>组</th><th>原三角</th><th>原权重</th><th>当前相机状态</th><th></th></tr></thead><tbody id="anchor-rows"></tbody></table></div>
+    </div>
+    <div class="controls">
+      <button id="dl-png" type="button">下载当前检视 PNG</button>
+      <button id="dl-adopted-png" type="button">下载已采用 PNG</button>
+      <button id="dl-anchor-csv" type="button">下载锚点记录 CSV</button>
+      <button id="dl-shift" type="button">保存贴纹班档</button>
+      <label class="file">打开贴纹班档<input id="open-shift" type="file" accept=".json,application/json"></label>
+    </div>
+    <p id="inspect-msg" class="message"></p>
+  </section>
   <p id="message" class="message" role="status"></p>
 </main>
 <script type="module" src="src/app.mjs"></script>

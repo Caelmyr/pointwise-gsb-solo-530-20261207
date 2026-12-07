@@ -4,6 +4,7 @@ import {limits,orders} from './orders.mjs';
 import {blank,lock,seal} from './journal.mjs';
 import {begin,readNext,receipt} from './receiver.mjs';
 import {snapshot,restore,boneCSV,meshCSV,gateCSV,oldPlot,drawMesh} from './archive.mjs';
+import {initInspection} from './inspect.mjs';
 
 const $=id=>document.getElementById(id);
 const fresh=()=>`SR-${crypto.randomUUID().slice(0,8).toUpperCase()}`;
@@ -64,7 +65,8 @@ function renderGate(){
         return `<tr><td>${row.ordinal}</td><td>${bones[row.span]}-${bones[row.span+1]}</td><td>${r?row.weight:'遮读'}</td><td>${r?r.z:'—'}</td><td>${r?fmt(r.radius):'—'}</td></tr>`;
     }).join('');
 }
-function render(){renderPose();renderOrders();renderGate();}
+function render(){renderPose();renderOrders();renderGate();if(inspection)inspection.refresh();}
+const inspection=initInspection(()=>s);
 $('new').onclick=()=>act(()=>{s=blank($('mode').value,fresh());runs=[];selected=null;adopted=null;});
 $('lock').onclick=()=>act(()=>doLock(Number($('angle').value)));
 $('keep').onclick=()=>act(()=>{if(!samples.some(t=>seal(t)===seal(s)))samples.push(s);});
