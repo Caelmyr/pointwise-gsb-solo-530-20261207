@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23173344'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2388adac' stroke-width='3'/%3E%3C/svg%3E">
   <title>Sleeve Rig · 蒙皮工位</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -12,6 +13,10 @@
   <div class="files"><button id="save">保存原班档</button><input id="open" type="file" accept=".json,application/json"><label class="file" for="open">打开原班档</label></div>
 </header>
 <main>
+  <a class="slab-entry" href="slab.html" aria-label="进入台式双材分层成型工位">
+    <span class="slab-entry-text"><strong>台式双材分层成型</strong><small>把已实锁袖管做成带真实牺牲支撑的成型件 · 软件自选摆放角、缺口驱动支撑、全层格承托资格 · 双材 RGBA8 PNG / 实体 JSON / 独立收件核验</small></span>
+    <span class="slab-entry-go">进入新工位 →</span>
+  </a>
   <section aria-labelledby="pose-title">
     <h2 id="pose-title">五骨实姿</h2>
     <div class="controls"><label>原衣<select id="mode"><option value="straight">Straight · 直筒</option><option value="pinch">Pinch · 折腰</option><option value="work" selected>班用轴套</option></select></label><button id="new">上新衣</button><label>下一骨实角<select id="angle"></select></label><button id="lock">实锁这骨</button></div>

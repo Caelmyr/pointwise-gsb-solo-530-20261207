@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23173344'/%3E%3Cpath d='M8 7h16v4H8zM8 14h16v4H8zM8 21h16v4H8z' fill='%23c47426'/%3E%3C/svg%3E">
+  <title>Sleeve Rig · 台式双材分层成型</title>
+  <link rel="stylesheet" href="slab.css">
+</head>
+<body>
+<header class="slab-header">
+  <div>
+    <p class="sub">Sleeve Rig · Slab Dual-Material Station</p>
+    <h1>台式双材分层成型</h1>
+  </div>
+  <a class="back" href="index.html">← 返回普通首页</a>
+</header>
+
+<main class="slab-main">
+  <section class="card" aria-labelledby="src-title">
+    <h2 id="src-title"><span class="step">1</span>选择原班档（普通页实锁 [0,15,90,150,180] 的 sleeve-shift.json）</h2>
+    <div class="controls">
+      <div class="inline-file">
+        <input id="shift-file" type="file" accept=".json,application/json">
+        <label class="filebtn" for="shift-file">选择原班档 JSON</label>
+      </div>
+      <div class="inline-file">
+        <input id="csv-file" type="file" accept=".csv,text/csv">
+        <label class="filebtn secondary" for="csv-file">（可选）核对顶点 CSV</label>
+      </div>
+      <button id="save-project" class="secondary" disabled>保存工程</button>
+      <div class="inline-file">
+        <input id="project-file" type="file" accept=".json,application/json">
+        <label class="filebtn secondary" for="project-file">打开工程（390px 冷开）</label>
+      </div>
+      <a class="back" href="receive.html" style="min-height:38px;display:inline-flex;align-items:center">独立收件核验页 →</a>
+    </div>
+    <p class="note">新入口只认普通页“保存原班档”的 <code>sleeve-rig-v1</code> 文件：经原校验与实锁重放重建 12 圈 × 8 点，再按指定拓扑补两端均值盖，得到 98 点 / 192 面封闭实体。顶点 CSV 是可独立核对的原件；不使用私有 capture 或坐标 truth 替代普通来源。</p>
+    <div id="source-info" class="kv"><div>尚未选择原班档。</div></div>
+    <div id="csv-status"></div>
+    <div id="project-status"></div>
+    <div id="message" class="msg" role="status"></div>
+  </section>
+
+  <section class="card" aria-labelledby="ticket-title">
+    <h2 id="ticket-title"><span class="step">2</span>本次设备工单 <code>slab-device/1</code>（资格只按当前工单）</h2>
+    <form id="ticket-form" class="controls" novalidate>
+      <label class="field">pitch 格距 mm<input id="t-pitch" type="number" min="0.02" max="0.1" step="any" value="0.025" required></label>
+      <label class="field">layer_height 层厚 mm<input id="t-lh" type="number" min="0.025" max="0.1" step="any" value="0.05" required></label>
+      <label class="field">lateral_reach 横向承托 mm<input id="t-reach" type="number" min="0" max="5" step="any" value="0.075" required></label>
+      <label class="field">max_height 床高 mm（(0,5]）<input id="t-hmax" type="number" min="0" max="5" step="any" value="3.6" required></label>
+      <label class="field">max_support_volume 牺牲料上限 mm³<input id="t-vmax" type="number" min="0" step="any" value="1" required></label>
+      <button type="submit">应用工单并重新构造</button>
+      <button type="button" id="ticket-default" class="secondary">恢复默认工单</button>
+      <div class="inline-file">
+        <input id="ticket-file" type="file" accept=".json,application/json">
+        <label class="filebtn secondary" for="ticket-file">导入工单 JSON</label>
+      </div>
+    </form>
+    <details class="ticket-edit">
+      <summary>等价 JSON 编辑入口（与表单同步）</summary>
+      <textarea id="ticket-text" spellcheck="false"></textarea>
+      <div class="controls" style="margin-top:6px"><button type="button" id="ticket-text-apply" class="secondary">从 JSON 文本应用</button><span class="muted">固定样例：{"format":"slab-device/1","pitch":0.025,"layer_height":0.05,"lateral_reach":0.075,"max_height":3.6,"max_support_volume":1}；要求 reach/pitch ≤ 6，非有限/越界一律拒绝。</span></div>
+    </details>
+    <div id="ticket-msg" class="msg info"></div>
+  </section>
+
+  <section class="card" aria-labelledby="build-title">
+    <h2 id="build-title"><span class="step">3</span>软件构造：自选 θ∈[0,90]、真实牺牲棱柱与高度/用料权衡</h2>
+    <p class="note">软件从当前源自行搜索绕世界 Y 的摆放角与缺口驱动支撑，不接受你提供的两个角、候选网格或权重菜单。默认自动采用规则（可声明的合理默认）：<b>score = 0.5·H/max_height + 0.5·V_support/max_support_volume</b>（规范化和，越小越优）。同时保留一份损益相反的真实对照件：短而少层但用牺牲材，或高而省材。内部为确定性网格搜索 + 缺口贪心，不保证连续全局最优。</p>
+    <div class="progress-wrap"><div id="progress-bar" class="progress-bar"></div></div>
+    <div id="progress-text" class="muted">等待原班档与工单。</div>
+    <div id="keep-banner"></div>
+    <div id="pieces" class="pieces"></div>
+    <h3 style="margin:14px 0 6px;font-size:1rem">真实坏件 / 普通错误成品核验（软件自检证据）</h3>
+    <div id="diagnostics" class="diag-grid"><div class="diag muted">构造后显示：同一短模型无支撑、只托 45° 陡面仍有层缺口、支撑顶面整体抬高 0.02 侵入原模三类对照。</div></div>
+  </section>
+
+  <section class="card" aria-labelledby="preview-title">
+    <h2 id="preview-title"><span class="step">4</span>真实两材实体预览（固定投影）<span id="preview-caption" class="badge role"></span></h2>
+    <div class="canvas-frame"><canvas id="preview" width="900" height="430" aria-label="真实模型与牺牲支撑固定投影预览"></canvas></div>
+  </section>
+
+  <section class="card" aria-labelledby="layers-title">
+    <h2 id="layers-title"><span class="step">5</span>实际设备分层：切换任一层 · 两种真实材料 · 全层承托资格</h2>
+    <div class="layer-controls">
+      <label class="field" style="grid-template-columns:none;display:flex;align-items:center;gap:6px">查看件
+        <select id="view-piece"></select>
+      </label>
+      <button id="layer-prev" class="secondary" type="button">← 上一层</button>
+      <input id="layer-slider" type="range" min="0" max="0" value="0" aria-label="设备层">
+      <select id="layer-select" aria-label="选择设备层"></select>
+      <button id="layer-next" class="secondary" type="button">下一层 →</button>
+    </div>
+    <div id="layer-readout" class="readout">尚未构造。</div>
+    <div class="canvas-frame"><canvas id="layer-canvas" width="960" height="520" aria-label="设备分层格图与真实三角截线"></canvas></div>
+    <div class="controls" style="margin-top:10px">
+      <button id="png-btn" class="amber" type="button" disabled>下载本层分材 RGBA8 PNG</button>
+      <button id="entity-btn" type="button" disabled>下载两材实体 JSON（安装收件件）</button>
+      <button id="csv-layers-btn" class="secondary" type="button" disabled>下载全层资格 CSV</button>
+    </div>
+    <div id="unsup-list" class="unsup-list"></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>层 k</th><th>z 中心 mm</th><th>模型格</th><th>支撑格</th><th>合计</th><th>失托格</th><th>资格</th></tr></thead>
+        <tbody id="layer-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="custom-title">
+    <h2 id="custom-title"><span class="step">6</span>普通非设备层高截线（默认 0.637 mm）</h2>
+    <div class="controls">
+      <label class="field">层高 z mm<input id="custom-z" type="number" step="0.001" value="0.637" min="0"></label>
+      <button id="custom-run" type="button" class="secondary">查看真实三角截线与各材料线段</button>
+    </div>
+    <p class="note">这里画的是最终实际模型与支撑三角在该平面的真实交线（含线段计数），不是原圈/解析椭圆或插值曲线，也不把组件内部接边冒充外轮廓；设备交付以几何并集的分材格为准。</p>
+    <div class="canvas-frame"><canvas id="custom-canvas" width="960" height="420" aria-label="普通层高真实截线"></canvas></div>
+    <pre id="custom-lines" class="lines" hidden></pre>
+  </section>
+</main>
+
+<footer>
+  仅使用原生 HTML/CSS/JavaScript 与浏览器 API：无框架、无生产库、无 CDN、无构建、无业务后端。
+  本工位是明确的离散双材层片简化结构：只支持本类简单封闭、无自交且支撑为“真实朝下三角→床”竖直棱柱的袖管；不宣称真实熔融设备的全部风险。
+  原首页能力（五骨实姿、真圈、CSV/PNG、独立圈检、旧班档）全部保留于 <a href="index.html">index.html</a>；来件独立复核见 <a href="receive.html">receive.html</a>。
+</footer>
+
+<script type="module" src="src/slab-app.mjs"></script>
+</body>
+</html>
