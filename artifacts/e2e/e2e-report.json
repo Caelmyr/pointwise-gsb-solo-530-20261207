@@ -1,0 +1,167 @@
+{
+  "startedAt": "2026-12-08T03:31:18.821Z",
+  "base": "http://127.0.0.1:8000",
+  "checks": [
+    {
+      "name": "普通页五骨按 [0,45,90,135,180] 实锁",
+      "pass": true,
+      "detail": "已实际锁 5/5 · 已付 6 币 · 原封 SR-C92909A2"
+    },
+    {
+      "name": "真实顶点 CSV 为 97 行（表头+96）且 vertex=c+1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "首增中段稿浏览器内解码复算合格且全局≤1.4",
+      "pass": true,
+      "detail": "{\"focus\":1,\"max\":1.3035290886037603,\"rms\":[0.7758275681217526,0.19597496619247323,0.36255811719471887],\"ok\":true,\"size\":[7,34]}"
+    },
+    {
+      "name": "中段重点 RMS≈0.196（锚定量化底）",
+      "pass": true,
+      "detail": "0.776/0.196/0.363"
+    },
+    {
+      "name": "浏览器下载的中段 PNG 可被 Node 解码且尺寸与 JSON 一致",
+      "pass": true,
+      "detail": "7x34"
+    },
+    {
+      "name": "中段 JSON 内嵌真实原班档且无高模法线数组",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UV 审样图改灯向后真实像素变化",
+      "pass": true,
+      "detail": "diffPixels=28408"
+    },
+    {
+      "name": "切换下段后下段稿合格且全局≤1.4",
+      "pass": true,
+      "detail": "{\"focus\":2,\"max\":1.3574352974899528,\"rms\":[0.7758275681217526,0.6870972680134668,0.21864043564895178],\"ok\":true,\"size\":[7,34]}"
+    },
+    {
+      "name": "切换证明：下段 RMS 改善（mid稿下段 > low稿下段 +0.1）",
+      "pass": true,
+      "detail": "midLow=0.363 lowLow=0.219"
+    },
+    {
+      "name": "切换代价：中段 RMS 上升（low稿中段 > mid稿中段 +0.3）",
+      "pass": true,
+      "detail": "midMid=0.196 lowMid=0.687"
+    },
+    {
+      "name": "两份交付 UV 不同、PNG 字节不同（非重复签稿）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "普通工程含材质文档与实际 PNG dataURL",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "接件页接收浏览器下载的中段两件",
+      "pass": true,
+      "detail": "收：来源/低模位置核对一致，实际 PNG+UV 重算 96 探针全部守线（全局最大 1.304° ≤ 1.4°）"
+    },
+    {
+      "name": "接件页接收下段两件",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "接件页篡改 UV 自检拒收（忽略自报 passed）",
+      "pass": true,
+      "detail": "✓ 篡改件被独立拒收（自报 passed 被忽略）：UV 面 32 与 33 内部互相覆盖；存在 1 个带正权重的透明支撑（缺证，禁止重归一剩余格）；全局 96 探针最大夹角 90.0000° 超过硬线 1.4°"
+    },
+    {
+      "name": "拒收新件后上一合格件画面保留（画布像素不变）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "保留提示指向历史合格件",
+      "pass": true,
+      "detail": "本次来件拒收，仍保留上一合格件（中段稿）的画面。"
+    },
+    {
+      "name": "接收角线页面可设且 0.5° 下拒收",
+      "pass": true,
+      "detail": "拒：全局 96 探针最大夹角 1.3035° 超过硬线 0.5°"
+    },
+    {
+      "name": "角线调回 1.4° 重新接收",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "手机冷开（localStorage）后依据内嵌真实 PNG/UV 复算出合格件",
+      "pass": true,
+      "detail": "[null,null,{\"f\":2,\"max\":1.357,\"ok\":true}]"
+    },
+    {
+      "name": "全新页面打开工程后按真实文件复算通过（下段）",
+      "pass": true,
+      "detail": "{\"focus\":2,\"max\":1.3574352974899528,\"rms\":[0.7758275681217526,0.6870972680134668,0.21864043564895178],\"ok\":true,\"size\":[7,34]}"
+    },
+    {
+      "name": "浏览器控制台无错误",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "artifacts/e2e/01-index-middle-390.png",
+    "artifacts/e2e/02-index-lower-390.png",
+    "artifacts/e2e/00-normal-station-desktop.png",
+    "artifacts/e2e/03-review-mid-390.png",
+    "artifacts/e2e/04-review-low-390.png",
+    "artifacts/e2e/05-tamper-reject-390.png",
+    "artifacts/e2e/06-reject-keeps-previous-390.png",
+    "artifacts/e2e/07-cold-reopen-390.png",
+    "artifacts/e2e/08-project-open-fresh-390.png"
+  ],
+  "downloads": [
+    {
+      "button": "#save",
+      "path": "artifacts/e2e/sample/sleeve-shift-e2e.json"
+    },
+    {
+      "button": "#meshcsv",
+      "path": "artifacts/e2e/sample/sleeve-vertices-e2e.csv"
+    },
+    {
+      "button": "#nc-dl-png",
+      "path": "artifacts/e2e/mid-browser/normal.png"
+    },
+    {
+      "button": "#nc-dl-json",
+      "path": "artifacts/e2e/mid-browser/material.json"
+    },
+    {
+      "button": "#nc-lightpng",
+      "path": "artifacts/e2e/mid-browser/uv-light-review-download.png"
+    },
+    {
+      "button": "#nc-dl-png",
+      "path": "artifacts/e2e/low-browser/normal.png"
+    },
+    {
+      "button": "#nc-dl-json",
+      "path": "artifacts/e2e/low-browser/material.json"
+    },
+    {
+      "button": "button[data-dl-focus=\"1\"][data-kind=\"png\"]",
+      "path": "artifacts/e2e/switch-table-mid.png"
+    },
+    {
+      "button": "#nc-project-save",
+      "path": "artifacts/e2e/sleeve-normal-project.json"
+    }
+  ],
+  "finishedAt": "2026-12-08T03:31:30.984Z"
+}

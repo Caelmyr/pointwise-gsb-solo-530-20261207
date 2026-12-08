@@ -1,0 +1,148 @@
+{
+  "startedAt": "2026-12-08T03:32:48.523Z",
+  "node": "v22.23.4",
+  "sample": {
+    "mode": "work",
+    "lot": "SR-SOLO5306",
+    "angles": [
+      0,
+      45,
+      90,
+      135,
+      180
+    ],
+    "limits": {
+      "cost": 6,
+      "radius": 0.7
+    },
+    "pixelCap": 256,
+    "angleLimit": 1.4
+  },
+  "steps": [
+    {
+      "name": "sample-locked",
+      "seal": "SR-4B0975D6",
+      "spent": 6,
+      "csvLines": 97
+    },
+    {
+      "name": "pair-selected",
+      "layout": {
+        "w": 7,
+        "h": 34,
+        "ac": 2,
+        "ar": 8,
+        "bA": 11,
+        "bB": 5
+      },
+      "worstMax": 1.3574352974899528,
+      "lowerImprovement": 0.1439176815457671,
+      "middleCost": 0.4911223018209936,
+      "layoutsTried": 2
+    },
+    {
+      "name": "receive-mid",
+      "receiverOk": true,
+      "maxAngle": 1.3035,
+      "rms": [
+        0.7758,
+        0.196,
+        0.3626
+      ],
+      "roundTripExact": true,
+      "reasons": []
+    },
+    {
+      "name": "receive-low",
+      "receiverOk": true,
+      "maxAngle": 1.3574,
+      "rms": [
+        0.7758,
+        0.6871,
+        0.2186
+      ],
+      "roundTripExact": true,
+      "reasons": []
+    },
+    {
+      "name": "tamper-uv-rejected",
+      "ok": false,
+      "reasons": [
+        "存在 1 个带正权重的透明支撑（缺证，禁止重归一剩余格）",
+        "全局 96 探针最大夹角 43.9231° 超过硬线 1.4°"
+      ]
+    },
+    {
+      "name": "source-swap-rejected",
+      "ok": false,
+      "reasons": [
+        "JSON 锁姿角档与原班档重放结果不一致（换源）",
+        "来源原封不符：JSON 自报 SR-4B0975D6，原班档实算 SR-6FBAAB24",
+        "源高模指纹不符（来源几何被替换）"
+      ]
+    },
+    {
+      "name": "light-relight-evidence",
+      "shadedPixels": 238,
+      "diffPixels": 127
+    }
+  ],
+  "ok": true,
+  "tradeoff": {
+    "samePixelCost": {
+      "width": 7,
+      "height": 34,
+      "texturePixels": 238,
+      "usedPixels": 158
+    },
+    "midDraft": {
+      "focus": "中段(面16..31, 源圈4→8)",
+      "maxAngle": 1.3035290886037603,
+      "segmentRms": [
+        0.7758275681217526,
+        0.19597496619247323,
+        0.36255811719471887
+      ]
+    },
+    "lowDraft": {
+      "focus": "下段(面32..47, 源圈8→11)",
+      "maxAngle": 1.3574352974899528,
+      "segmentRms": [
+        0.7758275681217526,
+        0.6870972680134668,
+        0.21864043564895178
+      ]
+    },
+    "switchMidToLower": {
+      "lowerRmsBefore": 0.36255811719471887,
+      "lowerRmsAfter": 0.21864043564895178,
+      "lowerImprovement": 0.1439176815457671,
+      "middleRmsBefore": 0.19597496619247323,
+      "middleRmsAfter": 0.6870972680134668,
+      "middleCost": 0.4911223018209936,
+      "upperRmsMidDraft": 0.7758275681217526,
+      "upperRmsLowDraft": 0.7758275681217526
+    },
+    "hardLine": 1.4,
+    "pixelCap": 256
+  },
+  "tamper": {
+    "rejected": true,
+    "reasons": [
+      "存在 1 个带正权重的透明支撑（缺证，禁止重归一剩余格）",
+      "全局 96 探针最大夹角 43.9231° 超过硬线 1.4°"
+    ],
+    "swapRejected": true,
+    "swapReasons": [
+      "JSON 锁姿角档与原班档重放结果不一致（换源）",
+      "来源原封不符：JSON 自报 SR-4B0975D6，原班档实算 SR-6FBAAB24",
+      "源高模指纹不符（来源几何被替换）",
+      "低模位置与源保留圈不符（最大差 1.93e+0，疑似换低模）",
+      "全局 96 探针最大夹角 16.6395° 超过硬线 1.4°"
+    ]
+  },
+  "light": {
+    "diffPixels": 127
+  },
+  "finishedAt": "2026-12-08T03:32:55.104Z"
+}

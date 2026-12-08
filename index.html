@@ -9,7 +9,7 @@
 <body>
 <header>
   <div><p class="sub">轴套试制间</p><h1>Sleeve Rig</h1></div>
-  <div class="files"><button id="save">保存原班档</button><input id="open" type="file" accept=".json,application/json"><label class="file" for="open">打开原班档</label></div>
+  <div class="files"><button id="save">保存原班档</button><input id="open" type="file" accept=".json,application/json"><label class="file" for="open">打开原班档</label><a class="file" href="review.html">独立两文件接件</a></div>
 </header>
 <main>
   <section aria-labelledby="pose-title">
@@ -29,6 +29,54 @@
     <h2 id="station-title">独立圈检</h2>
     <div class="controls"><label>实检台<select id="station"><option value="Bias">Bias · 偏权</option><option value="Even">Even · 等权</option><option value="Covered">Covered · 末圈遮读</option></select></label><button id="begin">接同一原封</button><button id="read">读下一实圈</button><button id="gatecsv">当地读证 CSV</button></div>
     <div id="receipts" class="controls received"></div><p id="gate-status" class="readout"></p><div class="scroll"><table><thead><tr><th>实圈</th><th>骨段</th><th>当地右权</th><th>高度</th><th>实半径</th></tr></thead><tbody id="readings"></tbody></table></div>
+  </section>
+  <section aria-labelledby="normal-title" id="normal-station">
+    <h2 id="normal-title">低模法线材质审样</h2>
+    <p id="nc-source" class="readout">正在读取普通页当前源…</p>
+    <div class="controls nc-controls">
+      <label>本次重点整段
+        <select id="nc-focus">
+          <option value="0">上段 · 低模面 0–15 · 源第 0→4 圈</option>
+          <option value="1" selected>中段 · 低模面 16–31 · 源第 4→8 圈</option>
+          <option value="2">下段 · 低模面 32–47 · 源第 8→11 圈</option>
+        </select>
+      </label>
+      <label>共同像素上限<input id="nc-pixels" type="number" min="16" max="4096" step="1" value="256" inputmode="numeric"></label>
+      <label>全局角线 °<input id="nc-angle" type="number" min="0.1" max="10" step="0.05" value="1.4" inputmode="decimal"></label>
+      <button id="nc-build" class="nc-primary">构造并采用审样材质</button>
+      <button id="nc-project-save">保存普通工程</button>
+      <input id="nc-project-open" type="file" accept=".json,application/json" hidden>
+      <label class="file" for="nc-project-open">打开工程</label>
+    </div>
+    <p id="nc-status" class="nc-status" role="status">先在上方按班用轴套原角档实锁五骨 [0,45,90,135,180]，再用本入口构造；本入口直接使用普通页这件源，不需要额外文件。</p>
+    <div id="nc-metrics" class="nc-metrics" data-ready="0"></div>
+    <div class="nc-grid">
+      <figure class="nc-figure">
+        <figcaption>UV 展开审样图：由实际 PNG 解码字节与交付 UV/TBN 重建世界法线，改变灯向即改变真实换光像素；彩色标线只标重点段，不计入材质证据。</figcaption>
+        <div class="nc-canvas-wrap"><canvas id="nc-preview" width="220" height="220" aria-label="UV 展开法线换光审样图"></canvas></div>
+        <div class="controls nc-light">
+          <label>灯向方位 <input id="nc-az" type="range" min="0" max="360" step="1" value="35"><output id="nc-az-v">35°</output></label>
+          <label>灯向仰角 <input id="nc-el" type="range" min="-90" max="90" step="1" value="24"><output id="nc-el-v">24°</output></label>
+          <label class="nc-check"><input id="nc-overlay" type="checkbox" checked>UV 线/重点标线</label>
+          <button id="nc-lightpng">下载换光审样 PNG</button>
+        </div>
+      </figure>
+      <div class="nc-cards">
+        <article class="nc-card" id="nc-adopted-card">
+          <h3>采用稿 · <span id="nc-adopted-focus">中段</span></h3>
+          <div id="nc-adopted-stats" class="nc-stats">尚未构造。</div>
+          <div class="nc-thumb-row"><canvas id="nc-normal-thumb" width="21" height="102" class="nc-thumb" aria-label="实际法线 PNG 缩略"></canvas><div class="controls"><button id="nc-dl-png" disabled>下载法线 PNG</button><button id="nc-dl-json" disabled>下载材质 JSON</button></div></div>
+        </article>
+        <article class="nc-card" id="nc-compare-card">
+          <h3>同像素真实对照 · <span id="nc-compare-focus">下段</span></h3>
+          <div id="nc-compare-stats" class="nc-stats">构造后给出同像素、同全局硬线下确有区域反向损益的另一稿。</div>
+          <p id="nc-tradeoff" class="nc-tradeoff"></p>
+          <div class="controls"><button id="nc-dl-cmp-png" disabled>下载对照 PNG</button><button id="nc-dl-cmp-json" disabled>下载对照 JSON</button></div>
+        </article>
+      </div>
+    </div>
+    <div id="nc-switch" class="nc-switch"></div>
+    <p class="nc-note">资格只认实际 PNG 解码 RGB 字节与实际逐角点 UV 重算：探针双线性采样、夹边、字节解码后经当地 TBN 还原；无覆盖格 RGBA 全 0，任何正权重透明支撑均为缺证，不重归一剩余格。独立两文件接收入口：<a href="review.html" target="_blank" rel="noopener">review.html</a>。</p>
   </section>
   <p id="message" class="message" role="status"></p>
 </main>

@@ -6,6 +6,13 @@ import {limits,costOf,orders} from '../src/orders.mjs';
 import {blank,lock,replay,seal} from '../src/journal.mjs';
 import {begin,readNext,receipt} from '../src/receiver.mjs';
 import {snapshot,restore,boneCSV,meshCSV,gateCSV,oldPlot,drawMesh} from '../src/archive.mjs';
+import {
+  buildCanonicalSource, buildMidLowPair, deliveryFromCandidate, evaluateDelivery,
+  validateUV, localTBN, encodeNormalRGB, curatedLayouts,
+} from '../src/normalcraft.mjs';
+import { buildMaterialDocument } from '../src/material-doc.mjs';
+import { receiveMaterialDocument } from '../src/receive-material.mjs';
+import { encodePNG, decodePNG } from '../src/pngcodec.mjs';
 
 const defaultLimits={cost:6,radius:.7};
 const locked=(mode,angles=guides[mode])=>angles.reduce((s,v)=>lock(s,v,defaultLimits),blank(mode,'SR-SAMPLE1'));
@@ -55,3 +62,114 @@ test('archive: TRAP-08 independent partial gate replay verifies observed local r
 test('archive: CSV outputs each original position and explicit missing evidence',()=>{const s=end(),r=inspect(s,'Covered');assert.equal(boneCSV(s).trim().split('\n').length,6);assert.equal(meshCSV(s).trim().split('\n').length,97);const raw=gateCSV(s,r).trim().split('\n');assert.equal(raw.length,26);assert.equal(raw.at(-1),`${seal(s)},SR-C20,3,,,,,,,pending`);});
 test('archive: old explicit axis draw is equal while actual mesh draw diverges',()=>{const a=fakeCanvas(320,180),b=fakeCanvas(320,180);oldPlot(a,guides.straight);oldPlot(b,guides.pinch);assert.deepEqual(a.commands,b.commands);const c=fakeCanvas(550,246),d=fakeCanvas(550,246);drawMesh(c,guides.straight);drawMesh(d,guides.pinch);assert.notDeepEqual(c.commands,d.commands);});
 test('archive: tampered source, duplicate gate or adopted prefix is rejected',()=>{const s=end(),r=inspect(s,'Bias',1);assert.throws(()=>restore(archive(s,[r,r],'Bias')));assert.throws(()=>restore(archive(s,[],null,guides.pinch)));const raw=archive(s,[{...r,source:seal(locked('straight'))}],'Bias');assert.throws(()=>restore(raw));});
+
+/* ===== 低模法线材质审样：拓扑、参考、构造、真实字节资格、接件拒收 ===== */
+const craftSrc=()=>buildCanonicalSource(end().angles);
+const craftPair=()=>buildMidLowPair(craftSrc(),{pixelCap:256,angleLimit:1.4,layouts:curatedLayouts(256)});
+test('normalcraft: canonical 12x8 high mesh and 4-ring low mesh keep stable face numbering',()=>{
+  const src=craftSrc();
+  assert.equal(src.hp.length,96);assert.equal(src.hpFaces.length,176);
+  assert.equal(src.lp.length,32);assert.equal(src.lpFaces.length,48);
+  assert.deepEqual(src.lp.map((p,i)=>p),[0,4,8,11].flatMap(r=>Array.from({length:8},(_,c)=>[...src.hp[8*r+c]])));
+  assert.deepEqual(src.hpFaces[0],[0,1,8]);assert.deepEqual(src.hpFaces[1],[1,9,8]);
+  // 逐面独立按题目公式核对全部 176/48 个稳定面号
+  for(let r=0;r<=10;r++)for(let c=0;c<8;c++){
+    const a=8*r+c,b=8*r+(c+1)%8,z=8*(r+1)+c,w=8*(r+1)+(c+1)%8;
+    assert.deepEqual(src.hpFaces[16*r+2*c],[a,b,z]);
+    assert.deepEqual(src.hpFaces[16*r+2*c+1],[b,w,z]);
+  }
+  for(let r=0;r<=2;r++)for(let c=0;c<8;c++){
+    const a=8*r+c,b=8*r+(c+1)%8,z=8*(r+1)+c,w=8*(r+1)+(c+1)%8;
+    assert.deepEqual(src.lpFaces[16*r+2*c],[a,b,z]);
+    assert.deepEqual(src.lpFaces[16*r+2*c+1],[b,w,z]);
+  }
+  assert.equal(src.probes.length,96);
+  for(let seg=0;seg<3;seg++)assert.equal(src.probes.filter(p=>Math.floor(p.fid/16)===seg).length,32);
+  assert.deepEqual(src.probes[0].beta,[.2,.35,.45]);assert.deepEqual(src.probes[1].beta,[.6,.25,.15]);
+  assert.ok(src.probes.every(p=>Number.isFinite(p.ref.normal.reduce((a,b)=>a+b,0))&&Math.abs(Math.hypot(...p.ref.normal)-1)<1e-9));
+});
+test('normalcraft: zero-area Pinch low/high face explicitly rejects the draft',()=>{
+  assert.throws(()=>buildCanonicalSource(guides.pinch),/零面积|无法归一|退化/);
+  const straight=buildCanonicalSource(guides.straight);
+  assert.equal(straight.lpFaces.length,48);
+});
+test('normalcraft: fixed sample mid/low pair both pass decoded PNG bytes with real regional tradeoff',()=>{
+  const src=craftSrc();
+  const pair=craftPair();
+  assert.ok(pair.best,'curated search must find the shared mid/low pair');
+  const row=pair.best;
+  const docs={};const decoded={};
+  for(const [key,focus,cand] of [['mid',1,row.mid],['low',2,row.low]]){
+    const draft=deliveryFromCandidate(cand,focus,'adopted');
+    const png=encodePNG(draft.width,draft.height,draft.rgba);
+    const back=decodePNG(png);
+    assert.equal(back.width,draft.width);assert.equal(back.height,draft.height);
+    assert.ok(back.rgba.every((v,i)=>v===draft.rgba[i]),'PNG round-trip must be exact RGBA8');
+    const ev=evaluateDelivery(src,{w:draft.width,h:draft.height,rgba:back.rgba,uv:draft.uv},{pixelCap:256,angleLimit:1.4});
+    assert.ok(ev.ok,`${key} decoded eval failed: ${ev.reasons.join(';')}`);
+    assert.ok(ev.maxAngle<=1.4,`${key} max ${ev.maxAngle}`);
+    const doc=buildMaterialDocument({src,draft,focus,lines:{pixelCap:256,angleLimit:1.4},archive:archive(end())});
+    const verdict=receiveMaterialDocument(doc,back,{pixelCap:256,angleLimit:1.4});
+    assert.ok(verdict.ok,`${key} receiver rejected: ${verdict.reasons.join(';')}`);
+    docs[key]=doc;decoded[key]=back;
+  }
+  const m=row.mid.ev.segmentRms,l=row.low.ev.segmentRms;
+  assert.ok(m[1]<0.3,'mid draft anchors middle: '+m[1]);
+  assert.ok(l[2]<0.3,'low draft anchors lower: '+l[2]);
+  assert.ok(l[2]<m[2]-0.1,'switch mid->lower improves whole lower region');
+  assert.ok(l[1]>m[1]+0.3,'switch mid->lower costs middle region');
+  assert.notDeepEqual(docs.mid.uv,docs.low.uv);
+});
+test('normalcraft: tampered UV with self-reported passed is rejected by independent receiver',()=>{
+  const src=craftSrc();const pair=craftPair();
+  const cand=pair.best.mid;const draft=deliveryFromCandidate(cand,1,'adopted');
+  const png=decodePNG(encodePNG(draft.width,draft.height,draft.rgba));
+  const doc=buildMaterialDocument({src,draft,focus:1,lines:{pixelCap:256,angleLimit:1.4},archive:archive(end())});
+  const tampered=structuredClone(doc);
+  tampered.construction.selfReport.qualified=true;tampered.construction.selfReport.passed=true;
+  tampered.uv[16][0][0]=Math.min(1,tampered.uv[16][0][0]+0.08);
+  const verdict=receiveMaterialDocument(tampered,png,{pixelCap:256,angleLimit:1.4});
+  assert.equal(verdict.ok,false);assert.ok(verdict.reasons.length>0);
+  // 正确 PNG + 正确 UV 必须仍收
+  assert.ok(receiveMaterialDocument(doc,png,{pixelCap:256,angleLimit:1.4}).ok);
+});
+test('normalcraft: source swap to another locked shift is rejected',()=>{
+  const src=craftSrc();const pair=craftPair();
+  const cand=pair.best.mid;const draft=deliveryFromCandidate(cand,1,'adopted');
+  const png=decodePNG(encodePNG(draft.width,draft.height,draft.rgba));
+  const doc=buildMaterialDocument({src,draft,focus:1,lines:{pixelCap:256,angleLimit:1.4},archive:archive(end())});
+  const other=locked('straight',guides.straight);
+  const swapped=structuredClone(doc);swapped.source.archive=archive(other);
+  const verdict=receiveMaterialDocument(swapped,png,{pixelCap:256,angleLimit:1.4});
+  assert.equal(verdict.ok,false);
+  assert.ok(verdict.reasons.some(r=>/原班档|原封|指纹|锁姿/.test(r)));
+});
+test('normalcraft: UV validation catches bounds, degeneracy and overlap; mirror flips chirality',()=>{
+  const src=craftSrc();const pair=craftPair();
+  const uv=pair.best.mid.mat.uv;
+  assert.deepEqual(validateUV(uv),[]);
+  const badRange=uv.map(U=>U.map(p=>[...p]));badRange[3][0][0]=1.7;
+  assert.ok(validateUV(badRange).some(e=>/越界/.test(e)));
+  const deg=uv.map(U=>U.map(p=>[...p]));deg[5]=[[0,0],[1,0],[2,0]];
+  assert.ok(validateUV(deg).some(e=>/退化/.test(e)));
+  // 镜像 UV：行列式变号、T 反向、B 按 sign(det) 改变手性，编码 RGB 不能照抄
+  const P=[src.lp[0],src.lp[1],src.lp[8]];
+  const N=src.lpVN[0];
+  const U0=uv[0];
+  const a=localTBN(P,U0,N);
+  const Um=U0.map(([u,v])=>[1-u,v]);
+  const b=localTBN(P,Um,N);
+  assert.ok(a.det*b.det<0);
+  assert.ok(Math.abs(a.T[0]+b.T[0])<1e-9&&Math.abs(a.T[1]+b.T[1])<1e-9&&Math.abs(a.T[2]+b.T[2])<1e-9);
+  // 镜像改变真实切线手性：沿原 T 的世界法线在镜像基下 R 分量从 +1 变 -1，编码字节 255→0，不能复制原 RGB
+  assert.equal(encodeNormalRGB(a.T,a)[0],255);
+  assert.equal(encodeNormalRGB(a.T,b)[0],0);
+  assert.notDeepEqual(encodeNormalRGB(a.T,a),encodeNormalRGB(a.T,b));
+});
+test('pngcodec: RGBA8 encode/decode is byte exact',()=>{
+  const w=5,h=3,rgba=new Uint8Array(w*h*4);
+  for(let i=0;i<rgba.length;i++)rgba[i]=(i*37+11)&255;
+  const back=decodePNG(encodePNG(w,h,rgba));
+  assert.equal(back.width,w);assert.equal(back.height,h);
+  assert.ok(back.rgba.every((v,i)=>v===rgba[i]));
+});

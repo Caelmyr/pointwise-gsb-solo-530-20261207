@@ -1,0 +1,38 @@
+{
+  "samePixelCost": {
+    "width": 7,
+    "height": 34,
+    "texturePixels": 238,
+    "usedPixels": 158
+  },
+  "midDraft": {
+    "focus": "中段(面16..31, 源圈4→8)",
+    "maxAngle": 1.3035290886037603,
+    "segmentRms": [
+      0.7758275681217526,
+      0.19597496619247323,
+      0.36255811719471887
+    ]
+  },
+  "lowDraft": {
+    "focus": "下段(面32..47, 源圈8→11)",
+    "maxAngle": 1.3574352974899528,
+    "segmentRms": [
+      0.7758275681217526,
+      0.6870972680134668,
+      0.21864043564895178
+    ]
+  },
+  "switchMidToLower": {
+    "lowerRmsBefore": 0.36255811719471887,
+    "lowerRmsAfter": 0.21864043564895178,
+    "lowerImprovement": 0.1439176815457671,
+    "middleRmsBefore": 0.19597496619247323,
+    "middleRmsAfter": 0.6870972680134668,
+    "middleCost": 0.4911223018209936,
+    "upperRmsMidDraft": 0.7758275681217526,
+    "upperRmsLowDraft": 0.7758275681217526
+  },
+  "hardLine": 1.4,
+  "pixelCap": 256
+}

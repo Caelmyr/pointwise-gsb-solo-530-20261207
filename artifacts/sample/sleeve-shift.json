@@ -1,0 +1,55 @@
+{
+  "format": "sleeve-rig-v1",
+  "session": {
+    "mode": "work",
+    "lot": "SR-SOLO5306",
+    "angles": [
+      0,
+      45,
+      90,
+      135,
+      180
+    ],
+    "entries": [
+      {
+        "bone": "A",
+        "degrees": 0,
+        "fee": 0,
+        "total": 0
+      },
+      {
+        "bone": "B",
+        "degrees": 45,
+        "fee": 2,
+        "total": 2
+      },
+      {
+        "bone": "C",
+        "degrees": 90,
+        "fee": 1,
+        "total": 3
+      },
+      {
+        "bone": "D",
+        "degrees": 135,
+        "fee": 3,
+        "total": 6
+      },
+      {
+        "bone": "E",
+        "degrees": 180,
+        "fee": 0,
+        "total": 6
+      }
+    ],
+    "spent": 6
+  },
+  "limits": {
+    "cost": 6,
+    "radius": 0.7
+  },
+  "runs": [],
+  "selected": null,
+  "adopted": null,
+  "samples": []
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sleeve Rig · 低模法线材质独立接件</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><p class="sub">独立两文件接收入口 · 无生产端状态</p><h1>低模法线材质审样接件</h1></div>
+  <div class="files"><a class="file" href="index.html">返回普通首页</a></div>
+</header>
+<main class="review-main">
+  <section aria-labelledby="rv-title">
+    <h2 id="rv-title">只选两件：实际法线 PNG + 逐角点 UV 的材质 JSON</h2>
+    <p class="readout">本页不读取生产端状态、不相信来件自报 passed/误差/缓存法线。JSON 内嵌真实原班档，页面据此重放来源与低模位置，解码实际 PNG 字节，由交付 UV/TBN 重算 96 探针与三段 RMS，独立决定收/拒。</p>
+    <div class="controls rv-pickers">
+      <label class="rv-file">① 法线 PNG<input id="rv-png" type="file" accept="image/png" hidden><span class="file" id="rv-png-name">选择 normal.png</span></label>
+      <label class="rv-file">② 材质 JSON<input id="rv-json" type="file" accept=".json,application/json" hidden><span class="file" id="rv-json-name">选择 material.json</span></label>
+      <label>接收像素线<input id="rv-pixels" type="number" min="16" max="4096" step="1" value="256"></label>
+      <label>接收角线 °<input id="rv-angle" type="number" min="0.1" max="10" step="0.05" value="1.4"></label>
+    </div>
+    <div id="rv-drop" class="rv-drop">也可把 PNG 与 JSON 一起拖到这里</div>
+    <div id="rv-verdict" class="rv-verdict" data-state="idle" role="status">等待两件文件…</div>
+    <ul id="rv-reasons" class="rv-reasons"></ul>
+    <div id="rv-metrics" class="nc-metrics" data-ready="0"></div>
+    <div class="nc-grid">
+      <figure class="nc-figure">
+        <figcaption>上一合格件的真实 PNG/UV 换光审样（改变灯向改变真实换光像素；拒收新件时本画面保留）。</figcaption>
+        <div class="nc-canvas-wrap"><canvas id="rv-preview" width="220" height="220" aria-label="接件换光审样图"></canvas></div>
+        <div class="controls nc-light">
+          <label>灯向方位 <input id="rv-az" type="range" min="0" max="360" step="1" value="35"><output id="rv-az-v">35°</output></label>
+          <label>灯向仰角 <input id="rv-el" type="range" min="-90" max="90" step="1" value="24"><output id="rv-el-v">24°</output></label>
+          <button id="rv-lightpng">下载换光审样 PNG</button>
+        </div>
+      </figure>
+      <div class="nc-cards">
+        <article class="nc-card">
+          <h3>实际解码法线 PNG</h3>
+          <div class="nc-thumb-row"><canvas id="rv-normal" width="7" height="34" class="nc-thumb" aria-label="收到的实际法线PNG"></canvas><div id="rv-png-info" class="nc-stats">未载入。</div></div>
+        </article>
+        <article class="nc-card">
+          <h3>拒收自检（不依赖文件名/自报统计）</h3>
+          <p class="nc-stats">对当前已载入的两件，把 JSON 中一个中段 UV 角点改掉、保留其自报 qualified=true，再走同一独立复算：</p>
+          <div class="controls"><button id="rv-tamper" disabled>运行“正确 PNG + 改变 UV”篡改自检</button></div>
+          <div id="rv-tamper-result" class="rv-tamper"></div>
+          <p id="rv-keep" class="nc-note">尚未接收任何合格件。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module" src="src/review-page.mjs"></script>
+</body>
+</html>

@@ -4,6 +4,7 @@ import {limits,orders} from './orders.mjs';
 import {blank,lock,seal} from './journal.mjs';
 import {begin,readNext,receipt} from './receiver.mjs';
 import {snapshot,restore,boneCSV,meshCSV,gateCSV,oldPlot,drawMesh} from './archive.mjs';
+import {mountNormalStation} from './normal-station.mjs';
 
 const $=id=>document.getElementById(id);
 const fresh=()=>`SR-${crypto.randomUUID().slice(0,8).toUpperCase()}`;
@@ -64,7 +65,7 @@ function renderGate(){
         return `<tr><td>${row.ordinal}</td><td>${bones[row.span]}-${bones[row.span+1]}</td><td>${r?row.weight:'遮读'}</td><td>${r?r.z:'—'}</td><td>${r?fmt(r.radius):'—'}</td></tr>`;
     }).join('');
 }
-function render(){renderPose();renderOrders();renderGate();}
+function render(){renderPose();renderOrders();renderGate();normalStation?.syncSource();}
 $('new').onclick=()=>act(()=>{s=blank($('mode').value,fresh());runs=[];selected=null;adopted=null;});
 $('lock').onclick=()=>act(()=>doLock(Number($('angle').value)));
 $('keep').onclick=()=>act(()=>{if(!samples.some(t=>seal(t)===seal(s)))samples.push(s);});
@@ -81,12 +82,26 @@ $('bonecsv').onclick=()=>download('bone-locks.csv',boneCSV(s),'text/csv');
 $('meshcsv').onclick=()=>download('sleeve-vertices.csv',meshCSV(s),'text/csv');
 $('gatecsv').onclick=()=>download('ring-receipt.csv',gateCSV(s,current()),'text/csv');
 $('save').onclick=()=>download('sleeve-shift.json',JSON.stringify(snapshot(s,lim,runs,selected,adopted,samples),null,2),'application/json');
+function applyArchive(raw){
+    const t=restore(raw);
+    s=t.session;lim=t.limits;runs=t.runs;selected=t.selected;adopted=t.adopted;samples=t.samples;
+    $('mode').value=s.mode;
+    render();
+    return t;
+}
 $('open').onchange=async e=>{
     const file=e.target.files[0];if(!file)return;
     try{
         const raw=JSON.parse(await file.text());
-        act(()=>{const t=restore(raw);s=t.session;lim=t.limits;runs=t.runs;selected=t.selected;adopted=t.adopted;samples=t.samples;$('mode').value=s.mode;});
+        act(()=>applyArchive(raw));
     }catch(error){$('message').textContent=error.message;}
     finally{e.target.value='';}
 };
+const normalStation=mountNormalStation(document.getElementById('normal-station'),{
+    getSession:()=>s,
+    getLimits:()=>lim,
+    getArchiveSnapshot:()=>snapshot(s,lim,runs,selected,adopted,samples),
+    restoreArchive:applyArchive,
+    download,
+});
 render();
